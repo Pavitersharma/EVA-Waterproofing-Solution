@@ -1,5 +1,8 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Facebook, Instagram, Mail, MapPin, Phone } from "lucide-react";
+import { TrackedContactLink } from "@/components/analytics/TrackedContactLink";
+import { CookiePreferencesButton } from "@/components/site/CookieConsent";
 import { NAV_LINKS, SITE } from "@/lib/site";
 import logoEmblem from "@/assets/logo-emblem.png";
 
@@ -68,12 +71,12 @@ export function Footer() {
           <ul className="mt-4 grid grid-cols-2 gap-2.5">
             {[...NAV_LINKS, { label: "Privacy Policy", href: "#privacy" } as const].map((l) => (
               <li key={l.label}>
-                <a
+                <Link
                   href={l.href}
                   className="text-sm text-primary-foreground/70 transition-colors hover:text-primary-foreground"
                 >
                   {l.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
@@ -85,13 +88,15 @@ export function Footer() {
           </h3>
           <ul className="mt-4 space-y-2.5 text-sm text-primary-foreground/75">
             <li>
-              <a
+              <TrackedContactLink
+                method="phone"
+                placement="footer"
                 href={SITE.phoneHref}
                 className="inline-flex items-center gap-2 hover:text-primary-foreground"
               >
                 <Phone className="size-4" aria-hidden="true" />
                 {SITE.phone}
-              </a>
+              </TrackedContactLink>
             </li>
             <li>
               <a
@@ -129,9 +134,13 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-primary-foreground/10 py-5">
-        <p className="section-shell text-center text-xs text-primary-foreground/55">
-          © {new Date().getFullYear()} {SITE.name}. All rights reserved.
-        </p>
+        <div className="section-shell flex flex-col items-center justify-center gap-1.5 text-center text-xs text-primary-foreground/55 sm:flex-row sm:gap-3">
+          <p>
+            © {new Date().getFullYear()} {SITE.name}. All rights reserved.
+          </p>
+          <span className="hidden text-primary-foreground/30 sm:inline">•</span>
+          <CookiePreferencesButton className="cursor-pointer underline-offset-4 transition-colors hover:text-primary-foreground hover:underline" />
+        </div>
       </div>
     </footer>
   );

@@ -25,6 +25,8 @@ import {
   Wrench,
 } from "lucide-react";
 
+import { ServicesSectionTracker, TrackedServiceLink } from "@/components/analytics/ServicesTracker";
+import { TrackedContactLink } from "@/components/analytics/TrackedContactLink";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
 import { MobileCtaBar } from "@/components/site/MobileCtaBar";
@@ -365,22 +367,28 @@ function Hero() {
           <Reveal delay={240}>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild variant="hero" size="xl">
-                <a href="/contact">
+                <Link href="/contact">
                   Get Free Inspection
                   <ArrowRight className="size-4" aria-hidden="true" />
-                </a>
+                </Link>
               </Button>
               <Button asChild variant="onDark" size="xl">
-                <a href={SITE.phoneHref}>
+                <TrackedContactLink method="phone" placement="hero" href={SITE.phoneHref}>
                   <Phone className="size-4" aria-hidden="true" />
                   Call {SITE.phone}
-                </a>
+                </TrackedContactLink>
               </Button>
               <Button asChild variant="whatsapp" size="xl">
-                <a href={SITE.whatsappHref} target="_blank" rel="noreferrer">
+                <TrackedContactLink
+                  method="whatsapp"
+                  placement="hero"
+                  href={SITE.whatsappHref}
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   <MessageCircle className="size-4" aria-hidden="true" />
                   WhatsApp
-                </a>
+                </TrackedContactLink>
               </Button>
             </div>
           </Reveal>
@@ -406,6 +414,7 @@ function Hero() {
 function Services() {
   return (
     <section id="services" className="py-16 sm:py-24">
+      <ServicesSectionTracker />
       <div className="section-shell">
         <SectionHeading
           eyebrow="Our Services"
@@ -423,13 +432,14 @@ function Services() {
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
                   {s.text}
                 </p>
-                <a
-                  href="/contact"
+                <TrackedServiceLink
+                  href={`/contact?service=${encodeURIComponent(s.title)}`}
+                  serviceName={s.title}
                   className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-brand transition-all hover:gap-2.5"
                 >
                   Enquire Now
                   <ArrowRight className="size-4" aria-hidden="true" />
-                </a>
+                </TrackedServiceLink>
               </article>
             </Reveal>
           ))}
@@ -577,13 +587,19 @@ function Process() {
 
         <div className="mt-12 flex flex-wrap justify-center gap-3">
           <Button asChild variant="hero" size="xl">
-            <a href="/contact">Book a Property Inspection</a>
+            <Link href="/contact">Book a Property Inspection</Link>
           </Button>
           <Button asChild variant="onDark" size="xl">
-            <a href={SITE.whatsappHref} target="_blank" rel="noreferrer">
+            <TrackedContactLink
+              method="whatsapp"
+              placement="process"
+              href={SITE.whatsappHref}
+              target="_blank"
+              rel="noreferrer"
+            >
               <MessageCircle className="size-4" aria-hidden="true" />
               WhatsApp Us
-            </a>
+            </TrackedContactLink>
           </Button>
         </div>
       </div>
@@ -721,15 +737,21 @@ function ServiceArea() {
             <p className="text-lg font-bold">Need waterproofing help near you?</p>
             <div className="mt-4 flex flex-wrap justify-center gap-3">
               <Button asChild variant="cta" size="lg">
-                <a href={SITE.phoneHref}>
+                <TrackedContactLink method="phone" placement="service_area" href={SITE.phoneHref}>
                   <Phone className="size-4" aria-hidden="true" />
                   Call {SITE.phone}
-                </a>
+                </TrackedContactLink>
               </Button>
               <Button asChild variant="whatsapp" size="lg">
-                <a href={SITE.whatsappHref} target="_blank" rel="noreferrer">
+                <TrackedContactLink
+                  method="whatsapp"
+                  placement="service_area"
+                  href={SITE.whatsappHref}
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   WhatsApp
-                </a>
+                </TrackedContactLink>
               </Button>
             </div>
           </div>
@@ -801,7 +823,7 @@ function About() {
           </ul>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild variant="cta" size="lg">
-              <a href="/contact">Get Free Inspection</a>
+              <Link href="/contact">Get Free Inspection</Link>
             </Button>
             <Button asChild variant="softOutline" size="lg">
               <a href="/#services">View Our Services</a>
@@ -839,9 +861,15 @@ function Reviews() {
 
         <div className="mt-10 text-center">
           <Button asChild variant="softOutline" size="lg">
-            <a href={SITE.whatsappHref} target="_blank" rel="noreferrer">
+            <TrackedContactLink
+              method="whatsapp"
+              placement="reviews"
+              href={SITE.whatsappHref}
+              target="_blank"
+              rel="noreferrer"
+            >
               Leave a Review
-            </a>
+            </TrackedContactLink>
           </Button>
         </div>
       </div>
@@ -905,23 +933,31 @@ function CtaBanner() {
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Button asChild variant="hero" size="xl">
-            <a href="/contact">Get a Free Inspection</a>
+            <Link href="/contact">Get a Free Inspection</Link>
           </Button>
           <Button asChild variant="whatsapp" size="xl">
-            <a href={SITE.whatsappHref} target="_blank" rel="noreferrer">
+            <TrackedContactLink
+              method="whatsapp"
+              placement="cta_banner"
+              href={SITE.whatsappHref}
+              target="_blank"
+              rel="noreferrer"
+            >
               <MessageCircle className="size-4" aria-hidden="true" />
               WhatsApp Us
-            </a>
+            </TrackedContactLink>
           </Button>
         </div>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm font-semibold text-primary-foreground/85">
-          <a
+          <TrackedContactLink
+            method="phone"
+            placement="cta_banner"
             href={SITE.phoneHref}
             className="inline-flex items-center gap-2 hover:text-accent-strong"
           >
             <Phone className="size-4" aria-hidden="true" />
             {SITE.phone}
-          </a>
+          </TrackedContactLink>
           <a
             href={SITE.emailHref}
             className="inline-flex items-center gap-2 hover:text-accent-strong"

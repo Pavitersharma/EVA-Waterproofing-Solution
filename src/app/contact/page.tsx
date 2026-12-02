@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Droplets, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 
+import { TrackedContactLink } from "@/components/analytics/TrackedContactLink";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
 import { MobileCtaBar } from "@/components/site/MobileCtaBar";
@@ -54,16 +55,22 @@ export default function ContactPage() {
               </p>
               <div className="mt-8 flex flex-wrap justify-center gap-3">
                 <Button asChild variant="hero" size="xl">
-                  <a href={SITE.phoneHref}>
+                  <TrackedContactLink method="phone" placement="contact_hero" href={SITE.phoneHref}>
                     <Phone className="size-4" aria-hidden="true" />
                     Call {SITE.phone}
-                  </a>
+                  </TrackedContactLink>
                 </Button>
                 <Button asChild variant="whatsapp" size="xl">
-                  <a href={SITE.whatsappHref} target="_blank" rel="noreferrer">
+                  <TrackedContactLink
+                    method="whatsapp"
+                    placement="contact_hero"
+                    href={SITE.whatsappHref}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
                     <MessageCircle className="size-4" aria-hidden="true" />
                     WhatsApp Us
-                  </a>
+                  </TrackedContactLink>
                 </Button>
               </div>
             </Reveal>
@@ -109,34 +116,68 @@ export default function ContactPage() {
                 {/* Contact cards */}
                 {(
                   [
-                    { icon: Phone, label: "Call", value: SITE.phone, href: SITE.phoneHref },
+                    {
+                      icon: Phone,
+                      label: "Call",
+                      value: SITE.phone,
+                      href: SITE.phoneHref,
+                      method: "phone" as const,
+                    },
                     {
                       icon: MessageCircle,
                       label: "WhatsApp",
                       value: SITE.phone,
                       href: SITE.whatsappHref,
+                      method: "whatsapp" as const,
                     },
-                    { icon: Mail, label: "Email", value: SITE.email, href: SITE.emailHref },
+                    {
+                      icon: Mail,
+                      label: "Email",
+                      value: SITE.email,
+                      href: SITE.emailHref,
+                      method: null,
+                    },
                   ] as const
-                ).map((item) => (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    target={item.label === "WhatsApp" ? "_blank" : undefined}
-                    rel={item.label === "WhatsApp" ? "noreferrer" : undefined}
-                    className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-card transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lift"
-                  >
-                    <span className="grid size-11 place-items-center rounded-xl bg-brand-soft text-brand">
-                      <item.icon className="size-5" aria-hidden="true" />
-                    </span>
-                    <span>
-                      <span className="block text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                        {item.label}
+                ).map((item) => {
+                  const content = (
+                    <>
+                      <span className="grid size-11 place-items-center rounded-xl bg-brand-soft text-brand">
+                        <item.icon className="size-5" aria-hidden="true" />
                       </span>
-                      <span className="block text-sm font-bold text-primary">{item.value}</span>
-                    </span>
-                  </a>
-                ))}
+                      <span>
+                        <span className="block text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                          {item.label}
+                        </span>
+                        <span className="block text-sm font-bold text-primary">{item.value}</span>
+                      </span>
+                    </>
+                  );
+
+                  const cardClassName =
+                    "flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-card transition-all hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lift";
+
+                  if (item.method) {
+                    return (
+                      <TrackedContactLink
+                        key={item.label}
+                        method={item.method}
+                        placement="contact_card"
+                        href={item.href}
+                        target={item.label === "WhatsApp" ? "_blank" : undefined}
+                        rel={item.label === "WhatsApp" ? "noreferrer" : undefined}
+                        className={cardClassName}
+                      >
+                        {content}
+                      </TrackedContactLink>
+                    );
+                  }
+
+                  return (
+                    <a key={item.label} href={item.href} className={cardClassName}>
+                      {content}
+                    </a>
+                  );
+                })}
 
                 {/* Location card */}
                 <div className="flex items-center gap-4 rounded-2xl border border-border bg-secondary p-5">

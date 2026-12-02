@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Menu, Phone, X } from "lucide-react";
+import { TrackedContactLink } from "@/components/analytics/TrackedContactLink";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { NAV_LINKS, SITE } from "@/lib/site";
@@ -59,13 +60,13 @@ export function Navbar() {
         {/* Desktop Navigation: Home, Services, About, Contact */}
         <nav className="hidden items-center gap-1.5 lg:flex">
           {NAV_LINKS.map((l) => (
-            <a
+            <Link
               key={l.href}
               href={l.href}
               className="rounded-md px-3 py-2 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
             >
               {l.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
@@ -75,18 +76,20 @@ export function Navbar() {
             <span className="block text-[0.65rem] font-semibold uppercase tracking-widest text-white/60">
               Call us
             </span>
-            <a
+            <TrackedContactLink
+              method="phone"
+              placement="navbar_desktop_number"
               href={SITE.phoneHref}
               className="block text-sm font-bold text-white transition-colors hover:text-accent-strong"
             >
               {SITE.phone}
-            </a>
+            </TrackedContactLink>
           </div>
           <Button asChild variant="cta" size="sm" className="hidden sm:inline-flex">
-            <a href={SITE.phoneHref}>
+            <TrackedContactLink method="phone" placement="navbar_desktop_cta" href={SITE.phoneHref}>
               <Phone className="size-4" aria-hidden="true" />
               Call Now
-            </a>
+            </TrackedContactLink>
           </Button>
           <button
             type="button"
@@ -105,24 +108,36 @@ export function Navbar() {
         <div className="border-t border-white/10 bg-primary-deep lg:hidden">
           <nav className="mx-auto grid max-w-7xl gap-1 px-4 py-3">
             {NAV_LINKS.map((l) => (
-              <a
+              <Link
                 key={l.href}
                 href={l.href}
                 onClick={() => setOpen(false)}
                 className="rounded-lg px-3 py-2.5 text-sm font-semibold text-white/85 transition-colors hover:bg-white/10 hover:text-white"
               >
                 {l.label}
-              </a>
+              </Link>
             ))}
 
             <div className="mt-3 grid grid-cols-2 gap-2">
               <Button asChild variant="cta">
-                <a href={SITE.phoneHref}>Call Now</a>
+                <TrackedContactLink
+                  method="phone"
+                  placement="navbar_mobile_cta"
+                  href={SITE.phoneHref}
+                >
+                  Call Now
+                </TrackedContactLink>
               </Button>
               <Button asChild variant="whatsapp">
-                <a href={SITE.whatsappHref} target="_blank" rel="noreferrer">
+                <TrackedContactLink
+                  method="whatsapp"
+                  placement="navbar_mobile_whatsapp"
+                  href={SITE.whatsappHref}
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   WhatsApp
-                </a>
+                </TrackedContactLink>
               </Button>
             </div>
           </nav>

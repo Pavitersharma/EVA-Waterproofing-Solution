@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { trackGaLead, trackGaViewService } from "@/lib/ga4";
+import { trackLead, trackViewContent } from "@/lib/meta-pixel";
 import { SITE } from "@/lib/site";
 
 interface ContactFormProps {
@@ -25,19 +27,92 @@ const DEFAULT_SERVICES = [
   "Balcony Waterproofing",
 ] as const;
 
+function isValidPhoneNumber(rawPhone: string): boolean {
+  const digits = rawPhone.replace(/\D/g, "");
+  return digits.length >= 10 && digits.length <= 15;
+}
+
 export function ContactForm({ serviceOptions = DEFAULT_SERVICES }: ContactFormProps) {
   const [submitting, setSubmitting] = useState(false);
+  const [selectedService, setSelectedService] = useState("");
+  const lastTrackedServiceRef = useRef<string>("");
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const serviceParam = params.get("service")?.trim();
+      if (serviceParam && serviceOptions.includes(serviceParam)) {
+        setSelectedService(serviceParam);
+        lastTrackedServiceRef.current = serviceParam;
+      }
+    } catch {
+      // Ignore query parsing issues in restricted environments.
+    }
+  }, [serviceOptions]);
+
+  const handleServiceChange = (e: ChangeEvent<HTMLSelectElement>) => {
+    const value = e.target.value;
+    setSelectedService(value);
+
+    if (value && serviceOptions.includes(value) && lastTrackedServiceRef.current !== value) {
+      lastTrackedServiceRef.current = value;
+      trackViewContent({
+        content_name: value,
+        content_category: "Waterproofing Service",
+        content_type: "service",
+      });
+      trackGaViewService(value);
+    }
+  };
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (submitting) {
+      return;
+    }
+
     const form = e.currentTarget;
+    const formData = new FormData(form);
+    const name = String(formData.get("name") ?? "").trim();
+    const phone = String(formData.get("phone") ?? "").trim();
+
+    if (name.length < 2) {
+      toast.error("Please enter your full name", {
+        description: "Name must be at least 2 characters long.",
+      });
+      return;
+    }
+
+    if (!isValidPhoneNumber(phone)) {
+      toast.error("Please enter a valid phone number", {
+        description: "Enter a valid 10-digit mobile number so our team can reach you.",
+      });
+      return;
+    }
+
     setSubmitting(true);
     window.setTimeout(() => {
-      setSubmitting(false);
-      form.reset();
-      toast.success("Request received", {
-        description: `Thank you! For a faster response you can also call or WhatsApp ${SITE.phone}.`,
-      });
+      try {
+        setSubmitting(false);
+        form.reset();
+        setSelectedService("");
+        lastTrackedServiceRef.current = "";
+
+        trackLead({
+          content_name: "Inspection Enquiry Form",
+          content_category: "waterproofing_enquiry",
+        });
+        trackGaLead();
+
+        toast.success("Request received", {
+          description: `Thank you! For a faster response you can also call or WhatsApp ${SITE.phone}.`,
+        });
+      } catch {
+        setSubmitting(false);
+        toast.error("Unable to submit request", {
+          description: `Please try again or call us directly at ${SITE.phone}.`,
+        });
+      }
     }, 500);
   };
 
@@ -73,7 +148,8 @@ export function ContactForm({ serviceOptions = DEFAULT_SERVICES }: ContactFormPr
           <select
             id="service"
             name="service"
-            defaultValue=""
+            value={selectedService}
+            onChange={handleServiceChange}
             className="h-10 rounded-lg border border-input bg-background px-3 text-sm text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <option value="" disabled>
