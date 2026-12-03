@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Facebook, Instagram, Mail, MapPin, Phone } from "lucide-react";
 import { TrackedContactLink } from "@/components/analytics/TrackedContactLink";
-import { CookiePreferencesButton } from "@/components/site/CookieConsent";
 import { NAV_LINKS, SITE } from "@/lib/site";
 import logoEmblem from "@/assets/logo-emblem.png";
 
@@ -134,13 +133,9 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-primary-foreground/10 py-5">
-        <div className="section-shell flex flex-col items-center justify-center gap-1.5 text-center text-xs text-primary-foreground/55 sm:flex-row sm:gap-3">
-          <p>
-            © {new Date().getFullYear()} {SITE.name}. All rights reserved.
-          </p>
-          <span className="hidden text-primary-foreground/30 sm:inline">•</span>
-          <CookiePreferencesButton className="cursor-pointer underline-offset-4 transition-colors hover:text-primary-foreground hover:underline" />
-        </div>
+        <p className="section-shell text-center text-xs text-primary-foreground/55">
+          © {new Date().getFullYear()} {SITE.name}. All rights reserved.
+        </p>
       </div>
     </footer>
   );

@@ -32,7 +32,7 @@ export function getConsentStatus(): ConsentStatus {
 }
 
 export function hasMarketingConsent(): boolean {
-  return getConsentStatus() === "accepted";
+  return getConsentStatus() !== "essential";
 }
 
 export function setMarketingConsent(accepted: boolean): void {

@@ -1,6 +1,7 @@
 import { hasMarketingConsent } from "@/lib/consent";
 
-const RAW_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() ?? "";
+const DEFAULT_META_PIXEL_ID = "1128244446877495";
+const RAW_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() || DEFAULT_META_PIXEL_ID;
 export const META_PIXEL_ID = /^\d+$/.test(RAW_PIXEL_ID) ? RAW_PIXEL_ID : "";
 
 export type MetaPixelStandardEvent = "PageView" | "ViewContent" | "Contact" | "Lead";
